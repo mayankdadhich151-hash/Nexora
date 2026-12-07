@@ -1,0 +1,8 @@
+{
+  "name": "NEXORA",
+  "description": "Discover More. Live Better. Premium international luxury e-commerce storefront for curated fashion, electronics, home, and lifestyle essentials across India and global markets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

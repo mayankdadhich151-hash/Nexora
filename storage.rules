@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules for NEXORA Product Media
+// Deploy in Firebase Console -> Storage -> Rules (or via Firebase CLI: firebase deploy --only storage)
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isVerifiedAdmin() {
+      return request.auth != null &&
+        request.auth.token.email_verified == true &&
+        (
+          request.auth.token.email.lower() == 'mayankdadhich151@gmail.com' ||
+          firestore.exists(/databases/ai-studio-66f967b3-71e3-40e9-9a12-395541dab13f/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    // Publicly readable catalog & category imagery; only verified NEXORA admins may upload/delete images <= 5 MB
+    match /products/{allPaths=**} {
+      allow read: if true;
+      allow write: if isVerifiedAdmin()
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
+      allow delete: if isVerifiedAdmin();
+    }
+
+    match /categories/{allPaths=**} {
+      allow read: if true;
+      allow write: if isVerifiedAdmin()
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
+      allow delete: if isVerifiedAdmin();
+    }
+
+    // Default deny all other paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
